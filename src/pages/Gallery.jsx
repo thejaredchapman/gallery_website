@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { FaSearch } from 'react-icons/fa';
 import ArtCard from '../components/ArtCard';
 import ArtModal from '../components/ArtModal';
 import './Gallery.css';
@@ -85,10 +86,16 @@ const categories = ['All', ...new Set(artworks.map(a => a.category))];
 const Gallery = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedArtwork, setSelectedArtwork] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredArtworks = selectedCategory === 'All'
-    ? artworks
-    : artworks.filter(a => a.category === selectedCategory);
+  const filteredArtworks = artworks.filter(artwork => {
+    const matchesCategory = selectedCategory === 'All' || artwork.category === selectedCategory;
+    const matchesSearch = searchQuery === '' ||
+      artwork.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      artwork.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      artwork.category.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
   const handlePrev = () => {
     const currentIndex = filteredArtworks.findIndex(a => a.id === selectedArtwork.id);
@@ -114,32 +121,80 @@ const Gallery = () => {
         <p>Explore my collection of digital art, illustrations, and photography</p>
       </motion.div>
 
-      <motion.div
-        className="gallery-filters"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.3 }}
-      >
-        {categories.map(category => (
-          <button
-            key={category}
-            className={`filter-btn ${selectedCategory === category ? 'active' : ''}`}
-            onClick={() => setSelectedCategory(category)}
-          >
-            {category}
-          </button>
-        ))}
-      </motion.div>
+      <div className="gallery-controls">
+        <motion.div
+          className="search-bar"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.2 }}
+        >
+          <FaSearch className="search-icon" />
+          <input
+            type="text"
+            placeholder="Search artworks..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="search-input"
+            aria-label="Search artworks"
+          />
+          {searchQuery && (
+            <button
+              className="clear-search"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+            >
+              ×
+            </button>
+          )}
+        </motion.div>
+
+        <motion.div
+          className="gallery-filters"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.3 }}
+        >
+          {categories.map(category => (
+            <button
+              key={category}
+              className={`filter-btn ${selectedCategory === category ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(category)}
+              aria-pressed={selectedCategory === category}
+            >
+              {category}
+            </button>
+          ))}
+        </motion.div>
+      </div>
 
       <div className="gallery-grid">
-        {filteredArtworks.map((artwork, index) => (
-          <ArtCard
-            key={artwork.id}
-            artwork={artwork}
-            index={index}
-            onClick={setSelectedArtwork}
-          />
-        ))}
+        {filteredArtworks.length > 0 ? (
+          filteredArtworks.map((artwork, index) => (
+            <ArtCard
+              key={artwork.id}
+              artwork={artwork}
+              index={index}
+              onClick={setSelectedArtwork}
+            />
+          ))
+        ) : (
+          <motion.div
+            className="no-results"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            <p>No artworks found matching your search.</p>
+            <button
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('All');
+              }}
+              className="reset-filters-btn"
+            >
+              Clear Filters
+            </button>
+          </motion.div>
+        )}
       </div>
 
       {selectedArtwork && (

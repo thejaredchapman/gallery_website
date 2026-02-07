@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { FaDownload } from 'react-icons/fa';
+import ScrollReveal from '../components/ScrollReveal';
 import './About.css';
 
 const About = () => {
@@ -52,78 +53,61 @@ const About = () => {
           </div>
         </motion.div>
 
-        <motion.section
-          className="about-section"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          <h2>My Story</h2>
-          <div className="about-story">
-            <p>
-              My journey into digital art began in my teenage years when I first discovered
-              the magic of creating worlds from nothing but imagination and pixels. What started
-              as a hobby quickly evolved into a lifelong passion and career.
-            </p>
-            <p>
-              I believe that art has the power to connect people, spark conversations, and
-              transform perspectives. Every piece I create is an opportunity to explore new
-              ideas and push the boundaries of what's possible in the digital realm.
-            </p>
-            <p>
-              When I'm not creating art, you can find me exploring nature for inspiration,
-              attending art exhibitions, or experimenting with new techniques and tools.
-            </p>
-          </div>
-        </motion.section>
+        <ScrollReveal direction="up">
+          <section className="about-section">
+            <h2>My Story</h2>
+            <div className="about-story">
+              <p>
+                My journey into digital art began in my teenage years when I first discovered
+                the magic of creating worlds from nothing but imagination and pixels. What started
+                as a hobby quickly evolved into a lifelong passion and career.
+              </p>
+              <p>
+                I believe that art has the power to connect people, spark conversations, and
+                transform perspectives. Every piece I create is an opportunity to explore new
+                ideas and push the boundaries of what's possible in the digital realm.
+              </p>
+              <p>
+                When I'm not creating art, you can find me exploring nature for inspiration,
+                attending art exhibitions, or experimenting with new techniques and tools.
+              </p>
+            </div>
+          </section>
+        </ScrollReveal>
 
-        <motion.section
-          className="about-section"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-        >
-          <h2>Skills & Expertise</h2>
-          <div className="skills-grid">
-            {skills.map((skill, index) => (
-              <motion.div
-                key={skill}
-                className="skill-item"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.4 + index * 0.1 }}
-              >
-                {skill}
-              </motion.div>
-            ))}
-          </div>
-        </motion.section>
+        <ScrollReveal direction="up" delay={0.1}>
+          <section className="about-section">
+            <h2>Skills & Expertise</h2>
+            <div className="skills-grid">
+              {skills.map((skill, index) => (
+                <ScrollReveal key={skill} direction="up" delay={index * 0.05}>
+                  <div className="skill-item">
+                    {skill}
+                  </div>
+                </ScrollReveal>
+              ))}
+            </div>
+          </section>
+        </ScrollReveal>
 
-        <motion.section
-          className="about-section"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-        >
-          <h2>Experience</h2>
-          <div className="timeline">
-            {timeline.map((item, index) => (
-              <motion.div
-                key={index}
-                className="timeline-item"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.5 + index * 0.1 }}
-              >
-                <span className="timeline-year">{item.year}</span>
-                <div className="timeline-content">
-                  <h3>{item.title}</h3>
-                  <p>{item.place}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.section>
+        <ScrollReveal direction="up" delay={0.15}>
+          <section className="about-section">
+            <h2>Experience</h2>
+            <div className="timeline">
+              {timeline.map((item, index) => (
+                <ScrollReveal key={index} direction="left" delay={index * 0.1}>
+                  <div className="timeline-item">
+                    <span className="timeline-year">{item.year}</span>
+                    <div className="timeline-content">
+                      <h3>{item.title}</h3>
+                      <p>{item.place}</p>
+                    </div>
+                  </div>
+                </ScrollReveal>
+              ))}
+            </div>
+          </section>
+        </ScrollReveal>
       </div>
     </div>
   );

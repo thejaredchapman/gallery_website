@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { FaEnvelope, FaMapMarkerAlt, FaPhone, FaPaperPlane } from 'react-icons/fa';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FaEnvelope, FaMapMarkerAlt, FaPhone, FaPaperPlane, FaCheckCircle } from 'react-icons/fa';
 import './Contact.css';
 
 const Contact = () => {
@@ -10,22 +10,88 @@ const Contact = () => {
     subject: '',
     message: '',
   });
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const validateField = (name, value) => {
+    switch (name) {
+      case 'name':
+        return value.trim().length < 2 ? 'Name must be at least 2 characters' : '';
+      case 'email':
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return !emailRegex.test(value) ? 'Please enter a valid email address' : '';
+      case 'subject':
+        return value.trim().length < 3 ? 'Subject must be at least 3 characters' : '';
+      case 'message':
+        return value.trim().length < 10 ? 'Message must be at least 10 characters' : '';
+      default:
+        return '';
+    }
+  };
 
   const handleChange = (e) => {
+    const { name, value } = e.target;
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [name]: value,
+    });
+
+    // Validate on change if field has been touched
+    if (touched[name]) {
+      setErrors({
+        ...errors,
+        [name]: validateField(name, value),
+      });
+    }
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    setTouched({
+      ...touched,
+      [name]: true,
+    });
+    setErrors({
+      ...errors,
+      [name]: validateField(name, value),
     });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Here you would typically send the form data to a server
+
+    // Validate all fields
+    const newErrors = {};
+    Object.keys(formData).forEach((key) => {
+      const error = validateField(key, formData[key]);
+      if (error) newErrors[key] = error;
+    });
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      setTouched({
+        name: true,
+        email: true,
+        subject: true,
+        message: true,
+      });
+      return;
+    }
+
+    // Simulate form submission
+    setIsSubmitting(true);
     console.log('Form submitted:', formData);
-    setSubmitted(true);
-    setFormData({ name: '', email: '', subject: '', message: '' });
-    setTimeout(() => setSubmitted(false), 3000);
+
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setSubmitted(true);
+      setFormData({ name: '', email: '', subject: '', message: '' });
+      setErrors({});
+      setTouched({});
+      setTimeout(() => setSubmitted(false), 5000);
+    }, 1000);
   };
 
   const contactInfo = [
@@ -99,76 +165,158 @@ const Contact = () => {
             <form className="contact-form" onSubmit={handleSubmit}>
               <div className="form-row">
                 <div className="form-group">
-                  <label htmlFor="name">Name</label>
+                  <label htmlFor="name">Name *</label>
                   <input
                     type="text"
                     id="name"
                     name="name"
                     value={formData.name}
                     onChange={handleChange}
+                    onBlur={handleBlur}
                     required
                     placeholder="Your name"
+                    className={errors.name && touched.name ? 'error' : ''}
+                    aria-invalid={errors.name && touched.name ? 'true' : 'false'}
+                    aria-describedby={errors.name && touched.name ? 'name-error' : undefined}
                   />
+                  <AnimatePresence>
+                    {errors.name && touched.name && (
+                      <motion.span
+                        id="name-error"
+                        className="error-message"
+                        initial={{ opacity: 0, y: -5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                      >
+                        {errors.name}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </div>
                 <div className="form-group">
-                  <label htmlFor="email">Email</label>
+                  <label htmlFor="email">Email *</label>
                   <input
                     type="email"
                     id="email"
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
+                    onBlur={handleBlur}
                     required
                     placeholder="your@email.com"
+                    className={errors.email && touched.email ? 'error' : ''}
+                    aria-invalid={errors.email && touched.email ? 'true' : 'false'}
+                    aria-describedby={errors.email && touched.email ? 'email-error' : undefined}
                   />
+                  <AnimatePresence>
+                    {errors.email && touched.email && (
+                      <motion.span
+                        id="email-error"
+                        className="error-message"
+                        initial={{ opacity: 0, y: -5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                      >
+                        {errors.email}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 
               <div className="form-group">
-                <label htmlFor="subject">Subject</label>
+                <label htmlFor="subject">Subject *</label>
                 <input
                   type="text"
                   id="subject"
                   name="subject"
                   value={formData.subject}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   required
                   placeholder="What's this about?"
+                  className={errors.subject && touched.subject ? 'error' : ''}
+                  aria-invalid={errors.subject && touched.subject ? 'true' : 'false'}
+                  aria-describedby={errors.subject && touched.subject ? 'subject-error' : undefined}
                 />
+                <AnimatePresence>
+                  {errors.subject && touched.subject && (
+                    <motion.span
+                      id="subject-error"
+                      className="error-message"
+                      initial={{ opacity: 0, y: -5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                    >
+                      {errors.subject}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
 
               <div className="form-group">
-                <label htmlFor="message">Message</label>
+                <label htmlFor="message">Message *</label>
                 <textarea
                   id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   required
                   placeholder="Tell me about your project..."
                   rows="6"
+                  className={errors.message && touched.message ? 'error' : ''}
+                  aria-invalid={errors.message && touched.message ? 'true' : 'false'}
+                  aria-describedby={errors.message && touched.message ? 'message-error' : undefined}
                 />
+                <AnimatePresence>
+                  {errors.message && touched.message && (
+                    <motion.span
+                      id="message-error"
+                      className="error-message"
+                      initial={{ opacity: 0, y: -5 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                    >
+                      {errors.message}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
 
               <motion.button
                 type="submit"
                 className="submit-btn"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                disabled={isSubmitting}
+                whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
+                whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
               >
-                <FaPaperPlane />
-                Send Message
+                {isSubmitting ? (
+                  <>
+                    <span className="spinner"></span>
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <FaPaperPlane />
+                    Send Message
+                  </>
+                )}
               </motion.button>
 
-              {submitted && (
-                <motion.div
-                  className="success-message"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                >
-                  Thanks for your message! I'll get back to you soon.
-                </motion.div>
-              )}
+              <AnimatePresence>
+                {submitted && (
+                  <motion.div
+                    className="success-message"
+                    initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                  >
+                    <FaCheckCircle />
+                    <span>Thanks for your message! I'll get back to you soon.</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </form>
           </motion.div>
         </div>

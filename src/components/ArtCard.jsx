@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion';
+import { useState } from 'react';
 import './ArtCard.css';
 
 const ArtCard = ({ artwork, index, onClick }) => {
+  const [imageLoaded, setImageLoaded] = useState(false);
+
   return (
     <motion.div
       className="art-card"
@@ -16,10 +19,18 @@ const ArtCard = ({ artwork, index, onClick }) => {
       onClick={() => onClick(artwork)}
     >
       <div className="art-card-image-wrapper">
+        {!imageLoaded && (
+          <div className="image-skeleton" aria-label="Loading image">
+            <div className="skeleton-shimmer"></div>
+          </div>
+        )}
         <motion.img
           src={artwork.image}
           alt={artwork.title}
           className="art-card-image"
+          loading="lazy"
+          onLoad={() => setImageLoaded(true)}
+          style={{ opacity: imageLoaded ? 1 : 0 }}
           whileHover={{ scale: 1.1 }}
           transition={{ duration: 0.4 }}
         />
